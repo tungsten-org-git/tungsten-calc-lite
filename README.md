@@ -4,6 +4,7 @@ emoji: 🌖
 colorFrom: purple
 colorTo: pink
 sdk: static
+app_file: just-html/index.html
 pinned: false
 license: mit
 short_description: single file browser calculator
