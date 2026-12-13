@@ -3182,15 +3182,15 @@ body.rail-collapsed .rail {
 
 .gw[data-contrast="true"] .gw-side,
 .gw[data-contrast="true"] .gw-stage {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--text);
 }
 
 .gw[data-contrast="true"] .gw-expr,
 .gw[data-contrast="true"] .gw-input,
 .gw[data-contrast="true"] .gw-select,
 .gw[data-contrast="true"] .gw-textarea {
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  border-color: var(--text);
+  color: var(--text);
 }
 
 :root[data-theme="light"] .gw-side {
@@ -11476,11 +11476,24 @@ function collectVariables(node, output = new Set(), funcs = {}) {
   if (node.type === 'call') {
     if (!nameIsFunction(node.name, funcs) && !SPECIAL_FORMS.has(node.name)) output.add(node.name);
     for (const arg of node.args) collectVariables(arg, output, funcs);
+    /* Definite integrals, sums and products bind their index variable. */
+    if (node.name === 'int' || node.name === 'integral' || node.name === 'sum' || node.name === 'prod') {
+      const inner = new Set();
+      if (node.args[0]) collectVariables(node.args[0], inner, funcs);
+      const explicit = node.args[3] ? firstLetter(node.args[3]) : null;
+      const fallback = inner.has('x') ? 'x' : inner.has('t') ? 't' : inner.has('n') ? 'n' : null;
+      const bound = explicit || fallback;
+      if (bound) output.delete(bound);
+    }
+    if (node.name === 'nthderiv') {
+      const bound = node.args[3] ? firstLetter(node.args[3]) : 'x';
+      if (bound) output.delete(bound);
+    }
     return output;
   }
   if (node.type === 'derivative') {
+    /* d/dx(...) is a function of x, so keep the variable. */
     collectVariables(node.arg, output, funcs);
-    output.delete(node.variable);
     return output;
   }
   if (node.type === 'binary') {
@@ -14851,6 +14864,126 @@ function findIntersections(functions, xMin, xMax, { samples = 900, max = 80 } = 
   return found;
 }
 
+/**
+ * Find intersections for any pair of curve kinds. Explicit pairs keep the
+ * root-refined findIntersections path; this handles implicit, parametric and
+ * polar curves by intersecting sampled polylines.
+ */
+function findCurveIntersections(items, bounds, { samples = 320, max = 80 } = {}) {
+  const { xMin, xMax, yMin, yMax } = bounds;
+  const curves = [];
+  const addLine = (index, item, points) => {
+    if (points.length > 1) curves.push({ index, item, lines: [points] });
+  };
+
+  items.forEach((item, index) => {
+    if (!item || item.visible === false) return;
+    const kind = item.kind || 'explicit';
+    if (kind === 'explicit') {
+      const points = [];
+      for (let i = 0; i <= samples; i += 1) {
+        const x = xMin + ((xMax - xMin) * i) / samples;
+        let y = NaN;
+        try {
+          y = typeof item.evaluate === 'function' ? item.evaluate(x) : NaN;
+        } catch {
+          y = NaN;
+        }
+        if (Number.isFinite(y)) points.push({ x, y });
+      }
+      addLine(index, item, points);
+      return;
+    }
+    if (kind === 'parametric' && item.compiled) {
+      const points = [];
+      const tMin = Number.isFinite(item.tMin) ? item.tMin : 0;
+      const tMax = Number.isFinite(item.tMax) ? item.tMax : Math.PI * 2;
+      for (let i = 0; i <= samples; i += 1) {
+        const t = tMin + ((tMax - tMin) * i) / samples;
+        try {
+          points.push({
+            x: realPart(item.compiled.evaluateX({ t, theta: t })),
+            y: realPart(item.compiled.evaluateY({ t, theta: t })),
+          });
+        } catch {
+          /* skip this sample */
+        }
+      }
+      addLine(index, item, points);
+      return;
+    }
+    if (kind === 'polar' && item.compiled) {
+      const points = [];
+      for (let i = 0; i <= samples; i += 1) {
+        const theta = (Math.PI * 2 * i) / samples;
+        try {
+          const r = realPart(item.compiled.evaluate({ theta, t: theta }));
+          points.push({ x: r * Math.cos(theta), y: r * Math.sin(theta) });
+        } catch {
+          /* skip this sample */
+        }
+      }
+      addLine(index, item, points);
+      return;
+    }
+    if ((kind === 'implicit' || kind === 'inequality') && item.compiled) {
+      const segments = marchingSquares(
+        (x, y) => {
+          try {
+            return realPart(item.compiled.evaluate({ x, y }));
+          } catch {
+            return NaN;
+          }
+        },
+        xMin,
+        xMax,
+        yMin,
+        yMax,
+        90,
+        70,
+      );
+      if (segments.length) curves.push({ index, item, lines: segments.map(([a, b]) => [a, b]) });
+    }
+  });
+
+  const found = [];
+  const tolerance = Math.max(1e-7, (xMax - xMin) * 1e-4);
+  for (let i = 0; i < curves.length; i += 1) {
+    for (let j = i + 1; j < curves.length; j += 1) {
+      const a = curves[i];
+      const b = curves[j];
+      if ((a.item.kind || 'explicit') === 'explicit' && (b.item.kind || 'explicit') === 'explicit') continue;
+      for (const lineA of a.lines) {
+        for (const lineB of b.lines) {
+          for (let p = 0; p + 1 < lineA.length; p += 1) {
+            for (let q = 0; q + 1 < lineB.length; q += 1) {
+              const point = segmentIntersection(lineA[p], lineA[p + 1], lineB[q], lineB[q + 1]);
+              if (!point) continue;
+              if (found.some((other) => Math.hypot(other.x - point.x, other.y - point.y) < tolerance)) continue;
+              found.push({ ...point, indexA: a.index, indexB: b.index });
+              if (found.length >= max) return found;
+            }
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
+function segmentIntersection(a, b, c, d) {
+  const rx = b.x - a.x;
+  const ry = b.y - a.y;
+  const sx = d.x - c.x;
+  const sy = d.y - c.y;
+  const denominator = rx * sy - ry * sx;
+  if (Math.abs(denominator) < 1e-12) return null;
+  const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / denominator;
+  const u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / denominator;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return { x: a.x + t * rx, y: a.y + t * ry };
+}
+
 /* ------------------------------------------------------------------ */
 /* Plot view                                                           */
 /* ------------------------------------------------------------------ */
@@ -14880,11 +15013,12 @@ function toDash(style) {
 }
 
 class GraphView {
-  constructor(canvas, { onHover, onPointDrag, onAfterRender } = {}) {
+  constructor(canvas, { onHover, onPointDrag, onPointDragEnd, onAfterRender } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.onHover = onHover;
     this.onPointDrag = onPointDrag;
+    this.onPointDragEnd = onPointDragEnd;
     this.onAfterRender = onAfterRender;
     this.items = [];
     this.functions = [];
@@ -15015,37 +15149,93 @@ class GraphView {
     this.draw();
   }
 
-  /** Fit all visible items into the view. */
+  /** Fit all visible items into the view, including curves that are not y = f(x). */
   zoomFit() {
     const w = this.width || 600;
     const h = this.height || 400;
     const xMin = this.view.cx - w / (2 * this.view.scale);
     const xMax = this.view.cx + w / (2 * this.view.scale);
+    const yMin = this.view.cy - h / (2 * this.view.scale);
+    const yMax = this.view.cy + h / (2 * this.view.scale);
+    const xs = [];
     const ys = [];
+    const add = (x, y) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      if (Math.abs(x) > 1e7 || Math.abs(y) > 1e7) return;
+      xs.push(x);
+      ys.push(y);
+    };
+
     for (const item of this.items) {
       if (item.visible === false) continue;
       if (item.kind === 'explicit' || !item.kind) {
         for (let i = 0; i <= 240; i += 1) {
           const x = xMin + ((xMax - xMin) * i) / 240;
-          const y = this.evaluateExplicit(item, x);
-          if (Number.isFinite(y)) ys.push(y);
+          add(x, this.evaluateExplicit(item, x));
         }
-      } else if (item.kind === 'point' && Number.isFinite(item.y)) {
-        ys.push(item.y);
+      } else if (item.kind === 'point') {
+        add(item.x, item.y);
+      } else if (item.kind === 'parametric' && item.compiled) {
+        const tMin = Number.isFinite(item.tMin) ? item.tMin : 0;
+        const tMax = Number.isFinite(item.tMax) ? item.tMax : Math.PI * 2;
+        for (let i = 0; i <= 300; i += 1) {
+          const t = tMin + ((tMax - tMin) * i) / 300;
+          try {
+            add(
+              realPart(item.compiled.evaluateX({ ...this.scope, t, theta: t })),
+              realPart(item.compiled.evaluateY({ ...this.scope, t, theta: t })),
+            );
+          } catch {
+            /* skip this sample */
+          }
+        }
+      } else if (item.kind === 'polar' && item.compiled) {
+        for (let i = 0; i <= 300; i += 1) {
+          const theta = (Math.PI * 2 * i) / 300;
+          try {
+            const r = realPart(item.compiled.evaluate({ ...this.scope, theta, t: theta }));
+            add(r * Math.cos(theta), r * Math.sin(theta));
+          } catch {
+            /* skip this sample */
+          }
+        }
+      } else if ((item.kind === 'implicit' || item.kind === 'inequality') && item.compiled) {
+        const segments = marchingSquares(
+          (x, y) => {
+            try {
+              return realPart(item.compiled.evaluate({ ...this.scope, x, y }));
+            } catch {
+              return NaN;
+            }
+          },
+          xMin,
+          xMax,
+          yMin,
+          yMax,
+          80,
+          60,
+        );
+        for (const [a, b] of segments) {
+          add(a.x, a.y);
+          add(b.x, b.y);
+        }
       }
     }
-    if (ys.length < 2) {
+
+    if (xs.length < 2) {
       this.resetView();
       return;
     }
-    const low = quantile(ys, 0.03);
-    const high = quantile(ys, 0.97);
-    const span = Math.max(1e-6, high - low);
-    const mid = (low + high) / 2;
-    const scale = Math.min(w / Math.max(1e-6, xMax - xMin), h / (span * 1.18));
+    const xLow = quantile(xs, 0.02);
+    const xHigh = quantile(xs, 0.98);
+    const yLow = quantile(ys, 0.02);
+    const yHigh = quantile(ys, 0.98);
+    const xSpan = Math.max(1e-6, xHigh - xLow);
+    const ySpan = Math.max(1e-6, yHigh - yLow);
+    const scale = Math.min(w / (xSpan * 1.15), h / (ySpan * 1.15));
     this.view = {
-      cx: (xMin + xMax) / 2,
-      cy: mid,
+      cx: (xLow + xHigh) / 2,
+      cy: (yLow + yHigh) / 2,
       scale: this.clampScale(scale),
     };
     this.draw();
@@ -15175,7 +15365,9 @@ class GraphView {
 
   handleUp(event, allowPin = true) {
     if (this.dragPoint) {
+      const dragged = this.dragPoint;
       this.dragPoint = null;
+      if (this.onPointDragEnd) this.onPointDragEnd(dragged);
       this.canvas.classList.remove('is-dragging');
       if (this.canvas.hasPointerCapture(event.pointerId)) {
         this.canvas.releasePointerCapture(event.pointerId);
@@ -15426,6 +15618,12 @@ class GraphView {
         xMax,
         { samples: Math.max(400, Math.min(1200, Math.round(w))) },
       );
+      const generic = findCurveIntersections(this.items, { xMin, xMax, yMin, yMax }, { max: 60 });
+      const tolerance = Math.max(1e-7, (xMax - xMin) * 1e-3);
+      for (const point of generic) {
+        if (this.intersections.some((other) => Math.hypot(other.x - point.x, other.y - point.y) < tolerance)) continue;
+        this.intersections.push(point);
+      }
       this.drawIntersections(this.intersections);
     } else {
       this.intersections = [];
@@ -15518,6 +15716,18 @@ class GraphView {
     }
     ctx.stroke();
     ctx.restore();
+    if (item.label) {
+      const t = tMin <= 0 && tMax >= 0 ? 0 : (tMin + tMax) / 2;
+      try {
+        this.drawLabel(
+          item,
+          realPart(item.compiled.evaluateX({ ...scope, t, theta: t })),
+          realPart(item.compiled.evaluateY({ ...scope, t, theta: t })),
+        );
+      } catch {
+        /* no label point */
+      }
+    }
   }
 
   drawPolar(item) {
@@ -15558,6 +15768,14 @@ class GraphView {
     }
     ctx.stroke();
     ctx.restore();
+    if (item.label) {
+      try {
+        const r = realPart(item.compiled.evaluate({ ...scope, theta: 0, t: 0 }));
+        this.drawLabel(item, r, 0);
+      } catch {
+        /* no label point */
+      }
+    }
   }
 
   drawImplicit(item) {
@@ -15598,6 +15816,10 @@ class GraphView {
     }
     ctx.stroke();
     ctx.restore();
+    if (item.label && segments.length) {
+      const [a, b] = segments[Math.floor(segments.length / 2)];
+      this.drawLabel(item, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    }
   }
 
   drawInequality(item, bounds) {
@@ -15666,6 +15888,13 @@ class GraphView {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      if (item.label) {
+        try {
+          this.drawLabel(item, this.view.cx, realPart(yExpr({ ...scope, x: this.view.cx })));
+        } catch {
+          /* no label point */
+        }
+      }
       return;
     }
 
@@ -15683,19 +15912,25 @@ class GraphView {
       const px = this.screenAt(edge, 0).x;
       ctx.fillRect(leftSide ? 0 : px, 0, leftSide ? px : w - px, h);
       ctx.restore();
+      if (item.label) this.drawLabel(item, edge, this.view.cy);
       return;
     }
 
     /* General implicit inequality: coarse pixel cells. */
     const step = 4;
+    let labelPoint = null;
     for (let px = 0; px < w; px += step) {
       const x = xMin + (px / w) * (xMax - xMin);
       for (let py = 0; py < h; py += step) {
         const y = yMax - (py / h) * (yMax - yMin);
-        if (satisfies(evaluate({ ...scope, x, y }))) ctx.fillRect(px, py, step, step);
+        if (satisfies(evaluate({ ...scope, x, y }))) {
+          ctx.fillRect(px, py, step, step);
+          if (!labelPoint) labelPoint = { x, y };
+        }
       }
     }
     ctx.restore();
+    if (item.label && labelPoint) this.drawLabel(item, labelPoint.x, labelPoint.y);
   }
 
   drawPoint(item) {
@@ -16216,6 +16451,7 @@ class GraphWorkspace {
     this.model.sliders ||= [];
     this.model.nextId ||= 1;
     this.model.angle ||= 'rad';
+    this.model.complex = Boolean(this.model.complex);
     this.model.panel ||= 'expressions';
     this.model.viewMode ||= '2d';
     this.model.contrast = Boolean(this.model.contrast);
@@ -16237,6 +16473,7 @@ class GraphWorkspace {
     this.graphView = new GraphView(this.nodes.canvas, {
       onHover: (info) => this.handleHover(info),
       onPointDrag: (item, x, y) => this.onPointDrag(item, x, y),
+      onPointDragEnd: (item) => this.onPointDragEnd(item),
       onAfterRender: (payload) => this.renderKeyPoints(payload),
     });
     this.graphView.setTheme(themeName());
@@ -16333,6 +16570,7 @@ class GraphWorkspace {
           <label class="gw-check"><input type="checkbox" data-gw-intersections ${this.model.showIntersections ? 'checked' : ''} /> Intersections</label>
           <label class="gw-check"><input type="checkbox" data-gw-angle="rad" ${this.model.angle === 'rad' ? 'checked' : ''} /> Radians</label>
           <label class="gw-check"><input type="checkbox" data-gw-angle="deg" ${this.model.angle === 'deg' ? 'checked' : ''} /> Degrees</label>
+          <label class="gw-check"><input type="checkbox" data-gw-complex ${this.model.complex ? 'checked' : ''} /> Complex</label>
         </div>
 
         <div class="gw-sliders" data-gw-sliders></div>
@@ -16536,6 +16774,10 @@ class GraphWorkspace {
         this.rebuild();
       });
     });
+    on($('[data-gw-complex]', this.root), 'change', (event) => {
+      this.model.complex = event.target.checked;
+      this.rebuild();
+    });
 
     on(this.nodes.tableX, 'input', () => this.tableChanged());
     on(this.nodes.tableY, 'input', () => this.tableChanged());
@@ -16605,7 +16847,10 @@ class GraphWorkspace {
         default:
           used = false;
       }
-      if (used) event.preventDefault();
+      if (used) {
+        event.preventDefault();
+        this.graphView.draw();
+      }
     };
     this.nodes.canvas.addEventListener('keydown', handle);
 
@@ -17012,6 +17257,7 @@ class GraphWorkspace {
       inequality: 'inequality',
       point: 'point',
       point3d: 'point 3D',
+      curve3d: 'curve 3D',
       vector3d: 'vector 3D',
       surface: 'surface',
       assignment: 'value',
@@ -17167,7 +17413,7 @@ class GraphWorkspace {
     this.scope = {};
     this.funcs = {};
     const angle = this.model.angle;
-    const options = { angle, funcs: this.funcs };
+    const options = { angle, funcs: this.funcs, complex: this.model.complex };
 
     /* Pass 1: definitions, assignments and actions. */
     for (const item of this.model.items) {
@@ -17267,7 +17513,7 @@ class GraphWorkspace {
     for (const item of this.model.items) {
       if (!item.input) continue;
       try {
-        const compiled = compileGraphLine(item.input, { angle, funcs: this.funcs });
+        const compiled = compileGraphLine(item.input, { angle, funcs: this.funcs, complex: this.model.complex });
         item.compiled = compiled;
         item.kind = compiled.kind;
         if (compiled.kind === 'assignment') {
@@ -17355,6 +17601,33 @@ class GraphWorkspace {
     if (this.model.viewMode === '3d') this.sync3D();
   }
 
+  onPointDragEnd(item) {
+    if (item && item.tableIndex !== undefined && item.tableIndex !== null) {
+      this.refitRegressions();
+    }
+  }
+
+  refitRegressions() {
+    const { xs, ys } = this.tableValues();
+    let changed = false;
+    for (const item of this.model.items) {
+      if (item.kind !== 'regression' || !item.compiled) continue;
+      try {
+        item.fit = fitRegression(item.compiled.model, xs, ys);
+        item.error = '';
+        for (const [letter, value] of Object.entries(item.fit.params)) this.scope[letter] = value;
+        changed = true;
+      } catch (error) {
+        item.fit = null;
+        item.error = error.message || 'Not enough data for this fit';
+      }
+    }
+    if (!changed) return;
+    this.drawAll();
+    this.renderFitResult();
+    this.refreshMetas();
+  }
+
   onPointDrag(item, x, y) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     if (item.tableIndex !== undefined && item.tableIndex !== null) {
@@ -17403,7 +17676,7 @@ class GraphWorkspace {
     if (this.model.viewMode !== '3d') return;
     this.ensure3D();
     const items = [];
-    const options = { angle: this.model.angle, funcs: this.funcs || {}, mode: '3d' };
+    const options = { angle: this.model.angle, funcs: this.funcs || {}, mode: '3d', complex: this.model.complex };
     for (const item of this.model.items) {
       if (!item.input || item.visible === false) continue;
       try {
@@ -17416,7 +17689,8 @@ class GraphWorkspace {
           label: item.label,
           visible: true,
         };
-        item.threeKind = compiled.kind;
+        const usesT = compiled.variables && (compiled.variables.has('t') || compiled.variables.has('theta'));
+        item.threeKind = compiled.kind === 'point3d' && usesT ? 'curve3d' : compiled.kind;
         if (compiled.kind === 'surface') {
           items.push({
             ...base,
@@ -17668,6 +17942,15 @@ class GraphWorkspace {
   fitFromButton() {
     const kind = this.nodes.fitKind.value;
     const source = FIT_SOURCES[kind] || FIT_SOURCES.linear;
+    const existing = this.model.items.find((item) => item.kind === 'regression' && item.input === source);
+    if (existing) {
+      existing.label = REGRESSION_MODELS.find((model) => model.id === kind)?.label || '';
+      this.rebuild();
+      this.renderList();
+      this.setPanel('expressions');
+      this.setStatus('Updated the existing fit.');
+      return;
+    }
     if (this.addItem(source)) {
       const item = this.model.items[this.model.items.length - 1];
       if (item) item.label = REGRESSION_MODELS.find((model) => model.id === kind)?.label || '';
@@ -17943,7 +18226,11 @@ class GraphWorkspace {
     };
     const color = '#6cb6ff';
     if (this.model.distribution.mode === 'cdf') {
-      const probability = drawCdfChart(canvas, cdf, spec.support, low, high, { theme: themeName(), color });
+      const probability = drawCdfChart(canvas, cdf, spec.support, low, high, {
+        theme: themeName(),
+        color,
+        discrete: Boolean(spec.dist.discrete),
+      });
       this.nodes.distProb.textContent = `P(${formatNumber(low, 5)} ≤ X ≤ ${formatNumber(high, 5)}) = ${formatNumber(probability, 7)}`;
       return;
     }
@@ -18064,7 +18351,7 @@ class GraphWorkspace {
 /* CDF chart                                                           */
 /* ------------------------------------------------------------------ */
 
-function drawCdfChart(canvas, cdf, support, a, b, { theme, color }) {
+function drawCdfChart(canvas, cdf, support, a, b, { theme, color, discrete = false }) {
   const parent = canvas.parentElement;
   const rect = parent ? parent.getBoundingClientRect() : { width: 640, height: 240 };
   const width = Math.max(240, Math.round(rect.width || 640));
@@ -18167,7 +18454,8 @@ function drawCdfChart(canvas, cdf, support, a, b, { theme, color }) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Cumulative distribution', 12, 8);
-  return cdf(high) - cdf(low);
+  /* A discrete CDF includes the mass at the lower bound. */
+  return discrete ? cdf(high) - cdf(low - 1) : cdf(high) - cdf(low);
 }
 
 return { GraphWorkspace };
