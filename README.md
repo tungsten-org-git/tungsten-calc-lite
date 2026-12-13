@@ -27,8 +27,8 @@ arithmetic library.
 - Tables, two-way tables, regressions, statistics, histograms, dot plots, box
   plots and probability distributions.
 - 3D surfaces, curves, points and vectors.
-- Auto sliders, draggable points, `->` actions with a ticker, Web Audio curve
-  sonification, ARIA labels and high contrast.
+- Complex mode, auto sliders, draggable points, `->` actions with a ticker,
+  Web Audio curve sonification, ARIA labels and high contrast.
 - Offline cache with a last-updated note for prices.
 
 This is the single-file version. The optimized multi-file version is
