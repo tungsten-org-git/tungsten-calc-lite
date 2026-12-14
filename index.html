@@ -738,7 +738,7 @@ svg {
 
 .conv-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) minmax(120px, 200px);
+  grid-template-columns: 44px minmax(0, 1fr) minmax(120px, 240px);
   align-items: center;
   gap: 10px;
   padding: 12px 0;
@@ -10145,15 +10145,48 @@ const CURRENCY_NAMES = {
   TWD: 'New Taiwan dollar',
   ISK: 'Icelandic króna',
   HRK: 'Croatian kuna',
+  CLF: 'Chilean Unit of Account (UF)',
+  CNH: 'Offshore Chinese yuan',
+  FOK: 'Faroese króna',
+  GGP: 'Guernsey pound',
+  IMP: 'Isle of Man pound',
+  JEP: 'Jersey pound',
+  KID: 'Kiribati dollar',
+  SLE: 'Sierra Leonean leone',
+  SLL: 'Sierra Leonean leone (old)',
+  TVD: 'Tuvaluan dollar',
+  XCG: 'Caribbean guilder',
+  ZWG: 'Zimbabwe Gold',
+  ZWL: 'Zimbabwean dollar (old)',
+};
+
+/* Shorter labels for the select, where long names are cut off.
+   The full name stays available as the option title and in currency notes. */
+const CURRENCY_SHORT_NAMES = {
+  ANG: 'Antillean guilder',
+  BAM: 'Bosnian mark',
+  CLF: 'Chilean unit (UF)',
+  FKP: 'Falkland pound',
+  KYD: 'Cayman dollar',
+  PGK: 'PNG kina',
+  SBD: 'Solomon dollar',
+  SLE: 'Sierra Leone leone',
+  SLL: 'Leone (old)',
+  STN: 'São Tomé dobra',
+  TTD: 'T&T dollar',
+  XAF: 'Central CFA franc',
+  XOF: 'West CFA franc',
+  XDR: 'IMF SDR',
+  ZWL: 'Zimbabwe dollar (old)',
 };
 
 const CRYPTO_LIST = [
   { id: 'BTC', name: 'Bitcoin', gecko: 'bitcoin' },
   { id: 'ETH', name: 'Ethereum', gecko: 'ethereum' },
   { id: 'USDT', name: 'Tether', gecko: 'tether' },
-  { id: 'BNB', name: 'BNB', gecko: 'binancecoin' },
+  { id: 'BNB', name: 'Binance Coin', gecko: 'binancecoin' },
   { id: 'SOL', name: 'Solana', gecko: 'solana' },
-  { id: 'XRP', name: 'XRP', gecko: 'ripple' },
+  { id: 'XRP', name: 'Ripple', gecko: 'ripple' },
   { id: 'USDC', name: 'USD Coin', gecko: 'usd-coin' },
   { id: 'ADA', name: 'Cardano', gecko: 'cardano' },
   { id: 'DOGE', name: 'Dogecoin', gecko: 'dogecoin' },
@@ -10335,6 +10368,10 @@ function currencyNotesFor(fromId, toId) {
   return notes;
 }
 
+function currencyLabel(code) {
+  return CURRENCY_SHORT_NAMES[code] || currencyName(code);
+}
+
 function isFiatCode(code) {
   if (!/^[A-Z]{3}$/.test(code)) return false;
   if (METALS.has(code) || CRYPTO_IDS.has(code)) return false;
@@ -10349,6 +10386,7 @@ const CURRENCY_CATEGORY = {
   units: Object.keys(CURRENCY_NAMES).map((code) => ({
     id: code,
     name: CURRENCY_NAMES[code],
+    label: currencyLabel(code),
     symbol: code,
     group: 'Currencies',
   })),
@@ -10624,7 +10662,14 @@ function buildMoneyUnits({ fiatRates, cryptoPrices, stockPrices } = {}) {
 
   for (const code of fiatCodes) {
     const rate = Number(fiatRates[code]);
-    units.push({ id: code, name: currencyName(code), symbol: code, group: 'Currencies', usd: 1 / rate });
+    units.push({
+      id: code,
+      name: currencyName(code),
+      label: currencyLabel(code),
+      symbol: code,
+      group: 'Currencies',
+      usd: 1 / rate,
+    });
     usd[code] = 1 / rate;
   }
   for (const coin of CRYPTO_LIST) {
@@ -19675,7 +19720,10 @@ function rebuildUnits() {
         const option = document.createElement('option');
         option.value = unit.id;
         option.textContent =
-          category.id === 'currency' ? `${unit.id} — ${unit.name}` : `${unit.name} (${unit.symbol})`;
+          category.id === 'currency'
+            ? `${unit.id} — ${unit.label || unit.name}`
+            : `${unit.name} (${unit.symbol})`;
+        option.title = unit.name;
         option.selected = unit.id === selected;
         if (parent) parent.append(option);
         else nodes.push(option);
@@ -19948,6 +19996,8 @@ function updateConversion() {
   const to = getUnit(category, converter.to) || category.units[1] || category.units[0];
   if (from.id !== converter.from) converter.from = from.id;
   if (to.id !== converter.to) converter.to = to.id;
+  $('#conv-from-unit').title = `${from.id} — ${from.name}`;
+  $('#conv-to-unit').title = `${to.id} — ${to.name}`;
 
   if (category.id === 'currency') renderCurrencyNotes(from, to);
   else renderCurrencyNotes(null, null);
