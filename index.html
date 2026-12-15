@@ -366,7 +366,7 @@ svg {
 }
 
 .display-angle {
-  margin-left: auto;
+  margin-left: 0;
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(108, 182, 255, 0.12);
@@ -432,7 +432,7 @@ svg {
 
 .mem-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
   margin: 10px 0 8px;
 }
@@ -3339,6 +3339,402 @@ body.rail-collapsed .rail {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Keyboard help, display action, history copy and date extras         */
+/* ------------------------------------------------------------------ */
+
+.chip--keys {
+  padding: 8px 11px;
+  gap: 6px;
+}
+
+.chip-keys-mark {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chip-keys-label {
+  font-size: 0.82rem;
+}
+
+.display-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.display-action svg {
+  width: 12px;
+  height: 12px;
+}
+
+.display-action:hover {
+  border-color: rgba(108, 182, 255, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mem-btn--ans {
+  border-color: var(--line-soft);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mem-btn--ans:disabled {
+  border-color: transparent;
+}
+
+.drawer-foot-row {
+  display: flex;
+  gap: 8px;
+}
+
+.drawer-foot .danger-btn {
+  flex: 1;
+  width: auto;
+}
+
+.ghost-btn {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.84rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ghost-btn[hidden] {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.check-field input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.shortcuts {
+  width: min(660px, calc(100vw - 28px));
+  max-height: min(86dvh, 840px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #0f141d;
+  color: var(--text);
+  box-shadow: 0 40px 120px -40px #000;
+  overflow: hidden;
+}
+
+.shortcuts[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.shortcuts::backdrop {
+  background: rgba(3, 6, 11, 0.72);
+}
+
+.shortcuts-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  flex: none;
+}
+
+.shortcuts-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+
+.shortcuts-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.shortcuts-body {
+  display: grid;
+  gap: 18px;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.shortcut-group h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.shortcut-row {
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.shortcut-row:last-child {
+  border-bottom: 0;
+}
+
+.shortcut-row dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.shortcut-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.shortcuts kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+  font-family: "Cascadia Mono", "SF Mono", "Consolas", monospace;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.shortcuts-foot {
+  flex: none;
+  margin: 0;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+:root[data-theme="light"] .shortcuts {
+  background: #f8fafc;
+  box-shadow: 0 40px 120px -40px rgba(30, 50, 90, 0.45);
+}
+
+:root[data-theme="light"] .shortcuts kbd {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .ghost-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.gw-cheatsheet {
+  margin-top: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.gw-cheatsheet summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.gw-cheatsheet summary::-webkit-details-marker {
+  display: none;
+}
+
+.gw-cheatsheet summary::after {
+  content: "+";
+  font-weight: 700;
+}
+
+.gw-cheatsheet[open] summary {
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text);
+}
+
+.gw-cheatsheet[open] summary::after {
+  content: "−";
+}
+
+.gw-cheat-body {
+  padding: 4px 11px 11px;
+}
+
+.gw-cheat-lead {
+  margin: 8px 0 2px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.gw-cheat-group {
+  margin-top: 10px;
+}
+
+.gw-cheat-group h4 {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gw-cheat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+}
+
+.gw-cheat-row {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.gw-cheat-row dt {
+  margin: 0;
+  min-width: 0;
+}
+
+.gw-cheat-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.gw-cheat-row code {
+  display: inline;
+  color: var(--text);
+  font-family: "Cascadia Mono", "SF Mono", "Consolas", monospace;
+  font-size: 0.65rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme="light"] .gw-cheatsheet {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+@media (max-width: 720px) {
+  .shortcut-row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+}
+
+@media (max-width: 560px) {
+  .shortcuts {
+    width: calc(100vw - 20px);
+    max-height: 90dvh;
+    border-radius: 16px;
+  }
+
+  .shortcuts-head,
+  .shortcuts-body,
+  .shortcuts-foot {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .gw-cheat-row {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chip--keys {
+    padding: 8px 10px;
+  }
+
+  .chip--keys .chip-keys-mark {
+    display: inline;
+  }
+
+  .chip--keys .chip-keys-label {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -3433,6 +3829,10 @@ body.rail-collapsed .rail {
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg>
             <span>Memory</span>
           </button>
+          <button class="chip chip--keys" id="shortcuts-btn" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-haspopup="dialog" aria-controls="shortcuts-dialog">
+            <span class="chip-keys-mark" aria-hidden="true">?</span>
+            <span class="chip-keys-label">Keys</span>
+          </button>
         </div>
       </header>
 
@@ -3443,6 +3843,10 @@ body.rail-collapsed .rail {
             <span id="display-mode">Standard</span>
             <span class="display-angle" id="display-angle" hidden>DEG</span>
             <span class="display-flags" id="display-flags" hidden></span>
+            <button class="display-action" id="send-to-converter" type="button" title="Use this value in the converter">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg>
+              <span>Convert</span>
+            </button>
           </div>
           <div class="expr" id="expr">&nbsp;</div>
           <div class="value" id="value" aria-live="polite">0</div>
@@ -3466,6 +3870,7 @@ body.rail-collapsed .rail {
           <button class="mem-btn" data-action="mem-add" type="button" title="Memory add (Ctrl+P)">M+</button>
           <button class="mem-btn" data-action="mem-sub" type="button" title="Memory subtract (Ctrl+Q)">M−</button>
           <button class="mem-btn" data-action="mem-store" type="button" title="Memory store (Ctrl+M)">MS</button>
+          <button class="mem-btn mem-btn--ans" id="ans-btn" data-action="ans" type="button" title="Last answer (A)">Ans</button>
         </div>
 
         <div class="pad" id="pad-standard" aria-label="Tungsten Calculator Lite keypad"></div>
@@ -3523,8 +3928,10 @@ body.rail-collapsed .rail {
 
       <section class="pane pane-date" data-pane="date" hidden>
         <div class="tabs" role="tablist" aria-label="Date calculation">
-          <button class="tab is-active" data-date-tab="diff" role="tab" type="button">Difference between dates</button>
-          <button class="tab" data-date-tab="add" role="tab" type="button">Add or subtract</button>
+          <button class="tab is-active" data-date-tab="diff" role="tab" aria-selected="true" type="button">Difference</button>
+          <button class="tab" data-date-tab="add" role="tab" aria-selected="false" type="button">Add or subtract</button>
+          <button class="tab" data-date-tab="age" role="tab" aria-selected="false" type="button">Age</button>
+          <button class="tab" data-date-tab="business" role="tab" aria-selected="false" type="button">Business days</button>
         </div>
 
         <div class="card" data-date-panel="diff">
@@ -3571,6 +3978,51 @@ body.rail-collapsed .rail {
             <p class="date-note" id="add-note"></p>
           </div>
         </div>
+
+        <div class="card" data-date-panel="age" hidden>
+          <div class="date-inputs">
+            <label class="field">
+              <span>Birth date</span>
+              <input type="date" id="age-birth" min="0001-01-01" />
+            </label>
+            <label class="field">
+              <span>Age on</span>
+              <input type="date" id="age-on" min="0001-01-01" />
+            </label>
+          </div>
+          <div class="date-result">
+            <div class="big-result" id="age-result">—</div>
+            <div class="date-stats">
+              <div class="stat"><span class="stat-value" id="age-days">—</span><span class="stat-label">Total days</span></div>
+              <div class="stat"><span class="stat-value" id="age-weeks">—</span><span class="stat-label">Total weeks</span></div>
+              <div class="stat"><span class="stat-value" id="age-next">—</span><span class="stat-label">Days to birthday</span></div>
+            </div>
+            <p class="date-note" id="age-note"></p>
+          </div>
+        </div>
+
+        <div class="card" data-date-panel="business" hidden>
+          <div class="date-inputs">
+            <label class="field">
+              <span>From</span>
+              <input type="date" id="biz-from" min="0001-01-01" />
+            </label>
+            <label class="field">
+              <span>To</span>
+              <input type="date" id="biz-to" min="0001-01-01" />
+            </label>
+          </div>
+          <label class="check-field"><input type="checkbox" id="biz-include" /> Count the start date</label>
+          <div class="date-result">
+            <div class="big-result" id="biz-result">—</div>
+            <div class="date-stats">
+              <div class="stat"><span class="stat-value" id="biz-days">—</span><span class="stat-label">Days counted</span></div>
+              <div class="stat"><span class="stat-value" id="biz-weekends">—</span><span class="stat-label">Weekend days</span></div>
+              <div class="stat"><span class="stat-value" id="biz-weeks">—</span><span class="stat-label">Work weeks</span></div>
+            </div>
+            <p class="date-note" id="biz-note"></p>
+          </div>
+        </div>
       </section>
 
       <footer class="site-footer" role="contentinfo">
@@ -3604,9 +4056,81 @@ body.rail-collapsed .rail {
       <p class="empty" id="memory-empty" hidden>Memory is empty. Press MS to store the value on screen.</p>
     </div>
     <div class="drawer-foot">
-      <button class="danger-btn" id="drawer-clear" type="button">Clear history</button>
+      <div class="drawer-foot-row">
+        <button class="ghost-btn" id="drawer-copy" type="button">Copy all</button>
+        <button class="danger-btn" id="drawer-clear" type="button">Clear history</button>
+      </div>
+      <span class="sr-only" id="drawer-copy-status" role="status"></span>
     </div>
   </aside>
+
+  <dialog class="shortcuts" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <div class="shortcuts-head">
+      <div>
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <p>Shortcuts work when the cursor is not in a text field.</p>
+      </div>
+      <button class="icon-btn" id="shortcuts-close" type="button" aria-label="Close keyboard shortcuts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="shortcuts-body">
+      <section class="shortcut-group">
+        <h3>Anywhere</h3>
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt><kbd>Alt</kbd> + <kbd>1</kbd>…<kbd>6</kbd></dt><dd>Switch mode</dd></div>
+          <div class="shortcut-row"><dt><kbd>Alt</kbd> + <kbd>↑</kbd></dt><dd>Compact window, in Standard mode</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>H</kbd></dt><dd>Open history</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>V</kbd></dt><dd>Paste and evaluate an expression</dd></div>
+          <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Open this list</dd></div>
+          <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Close a panel, or clear the display</dd></div>
+        </dl>
+      </section>
+      <section class="shortcut-group">
+        <h3>Standard and Scientific</h3>
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt><kbd>0</kbd>–<kbd>9</kbd>, <kbd>.</kbd> or <kbd>,</kbd></dt><dd>Enter a number</dd></div>
+          <div class="shortcut-row"><dt><kbd>+</kbd> <kbd>−</kbd> <kbd>*</kbd> <kbd>/</kbd></dt><dd>Operators</dd></div>
+          <div class="shortcut-row"><dt><kbd>Enter</kbd> or <kbd>=</kbd></dt><dd>Calculate</dd></div>
+          <div class="shortcut-row"><dt><kbd>Backspace</kbd></dt><dd>Delete the last digit</dd></div>
+          <div class="shortcut-row"><dt><kbd>Delete</kbd></dt><dd>Clear the entry</dd></div>
+          <div class="shortcut-row"><dt><kbd>r</kbd></dt><dd>One over x</dd></div>
+          <div class="shortcut-row"><dt><kbd>q</kbd></dt><dd>x squared</dd></div>
+          <div class="shortcut-row"><dt><kbd>@</kbd></dt><dd>Square root</dd></div>
+          <div class="shortcut-row"><dt><kbd>a</kbd></dt><dd>Last answer</dd></div>
+          <div class="shortcut-row"><dt><kbd>^</kbd> <kbd>(</kbd> <kbd>)</kbd> <kbd>%</kbd></dt><dd>Scientific operators</dd></div>
+        </dl>
+      </section>
+      <section class="shortcut-group">
+        <h3>Memory</h3>
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>M</kbd></dt><dd>Store the display value</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>R</kbd></dt><dd>Recall the first value</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>P</kbd></dt><dd>Add the display value</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>Q</kbd></dt><dd>Subtract the display value</dd></div>
+          <div class="shortcut-row"><dt><kbd>Ctrl</kbd> + <kbd>L</kbd></dt><dd>Clear memory</dd></div>
+        </dl>
+      </section>
+      <section class="shortcut-group">
+        <h3>Programmer</h3>
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt><kbd>0</kbd>–<kbd>9</kbd>, <kbd>A</kbd>–<kbd>F</kbd></dt><dd>Enter digits in the current base</dd></div>
+          <div class="shortcut-row"><dt><kbd>Enter</kbd> <kbd>Backspace</kbd> <kbd>Delete</kbd></dt><dd>Calculate, delete a digit, clear the entry</dd></div>
+        </dl>
+      </section>
+      <section class="shortcut-group">
+        <h3>Graph</h3>
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt>Arrow keys</dt><dd>Pan, or orbit a 3D plot</dd></div>
+          <div class="shortcut-row"><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Zoom in and out</dd></div>
+          <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Fit the view to the curves</dd></div>
+          <div class="shortcut-row"><dt><kbd>S</kbd></dt><dd>Square the axes</dd></div>
+          <div class="shortcut-row"><dt><kbd>0</kbd></dt><dd>Reset the view</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="shortcuts-foot">Press <kbd>?</kbd> to open this list. <kbd>Esc</kbd> closes it.</p>
+  </dialog>
 
   <script>
 (function () {
@@ -10908,6 +11432,65 @@ function shiftDate(date, parts = {}, sign = 1) {
   return result;
 }
 
+/**
+ * Count Monday-to-Friday days between two dates.
+ *
+ * With includeStart false, the start date is not counted and the end date is.
+ * Both orders give positive counts; `forward` reports which date was first.
+ */
+function businessDayCount(start, end, { includeStart = false } = {}) {
+  const startUTC = toUTC(start);
+  const endUTC = toUTC(end);
+  const forward = startUTC <= endUTC;
+  const low = Math.min(startUTC, endUTC);
+  const high = Math.max(startUTC, endUTC);
+  const first = includeStart ? low : low + 86400000;
+
+  if (first > high) {
+    return { forward, businessDays: 0, weekendDays: 0, calendarDays: 0, workWeeks: 0 };
+  }
+
+  const calendarDays = Math.round((high - first) / 86400000) + 1;
+  const fullWeeks = Math.floor(calendarDays / 7);
+  const rest = calendarDays % 7;
+  const firstWeekday = new Date(first).getUTCDay();
+  let businessDays = fullWeeks * 5;
+
+  for (let i = 0; i < rest; i += 1) {
+    const day = (firstWeekday + i) % 7;
+    if (day !== 0 && day !== 6) businessDays += 1;
+  }
+
+  return {
+    forward,
+    businessDays,
+    weekendDays: calendarDays - businessDays,
+    calendarDays,
+    workWeeks: businessDays / 5,
+  };
+}
+
+/**
+ * The next birthday on or after `on`, plus the number of days until it.
+ * Returns null when `on` is before the birth date.
+ */
+function nextBirthday(birth, on) {
+  const diff = dateDifference(birth, on);
+  if (!diff.forward) return null;
+
+  let years = Math.abs(diff.years);
+  let date = addMonths(birth, years * 12);
+  if (toUTC(date) < toUTC(on)) {
+    years += 1;
+    date = addMonths(birth, years * 12);
+  }
+
+  return {
+    date,
+    days: Math.round((toUTC(date) - toUTC(on)) / 86400000),
+  };
+}
+
 
 /* ----- math.js ----- */
 const __math = (function () {
@@ -16907,6 +17490,74 @@ class GraphWorkspace {
           </div>
         </div>
 
+        <details class="gw-cheatsheet">
+          <summary>Function reference</summary>
+          <div class="gw-cheat-body">
+            <p class="gw-cheat-lead">Type a line, then press Plot. Angles follow the Radians or Degrees setting.</p>
+            <div class="gw-cheat-group">
+              <h4>Basics</h4>
+              <dl class="gw-cheat-list">
+                <div class="gw-cheat-row"><dt><code>x^2 - 4</code></dt><dd>Plot y = x² − 4</dd></div>
+                <div class="gw-cheat-row"><dt><code>x^2 + y^2 = 9</code></dt><dd>Implicit curve</dd></div>
+                <div class="gw-cheat-row"><dt><code>y &lt; x^2 + 1</code></dt><dd>Inequality, with shading</dd></div>
+                <div class="gw-cheat-row"><dt><code>{x &gt; 0}</code></dt><dd>Restrict the domain</dd></div>
+                <div class="gw-cheat-row"><dt><code>{x &lt; 0: -x, x &gt;= 0: x}</code></dt><dd>Piecewise function</dd></div>
+                <div class="gw-cheat-row"><dt><code>(cos(t), sin(t))</code></dt><dd>Parametric curve</dd></div>
+                <div class="gw-cheat-row"><dt><code>r = 2 + cos(theta)</code></dt><dd>Polar curve</dd></div>
+                <div class="gw-cheat-row"><dt><code>z = x^2 - y^2</code></dt><dd>3D surface</dd></div>
+              </dl>
+            </div>
+            <div class="gw-cheat-group">
+              <h4>Calculus</h4>
+              <dl class="gw-cheat-list">
+                <div class="gw-cheat-row"><dt><code>f(x) = x^2</code></dt><dd>Name a function</dd></div>
+                <div class="gw-cheat-row"><dt><code>f'(x)</code></dt><dd>Plot the derivative</dd></div>
+                <div class="gw-cheat-row"><dt><code>derivative(x^2, 3)</code></dt><dd>Slope at x = 3</dd></div>
+                <div class="gw-cheat-row"><dt><code>nthderiv(x^4, 2, 2)</code></dt><dd>Second derivative at x = 2</dd></div>
+                <div class="gw-cheat-row"><dt><code>int(x^2, 0, 1)</code></dt><dd>Definite integral</dd></div>
+                <div class="gw-cheat-row"><dt><code>sum(n, 1, 10)</code></dt><dd>Sum from 1 to 10</dd></div>
+                <div class="gw-cheat-row"><dt><code>prod(n, 1, 5)</code></dt><dd>Product from 1 to 5</dd></div>
+              </dl>
+            </div>
+            <div class="gw-cheat-group">
+              <h4>Functions</h4>
+              <dl class="gw-cheat-list">
+                <div class="gw-cheat-row"><dt><code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code></dt><dd>Trigonometry</dd></div>
+                <div class="gw-cheat-row"><dt><code>asin(x)</code> <code>acos(x)</code> <code>atan(x)</code></dt><dd>Inverse trigonometry</dd></div>
+                <div class="gw-cheat-row"><dt><code>ln(x)</code> <code>exp(x)</code></dt><dd>Natural log and eˣ</dd></div>
+                <div class="gw-cheat-row"><dt><code>sqrt(x)</code> <code>cbrt(x)</code></dt><dd>Square and cube roots</dd></div>
+                <div class="gw-cheat-row"><dt><code>abs(x)</code> <code>floor(x)</code> <code>ceil(x)</code></dt><dd>Absolute value and rounding</dd></div>
+                <div class="gw-cheat-row"><dt><code>min(a, b)</code> <code>max(a, b)</code></dt><dd>Smaller and larger value</dd></div>
+                <div class="gw-cheat-row"><dt><code>mod(x, 3)</code> <code>gcd(a, b)</code></dt><dd>Remainder and divisor</dd></div>
+                <div class="gw-cheat-row"><dt><code>fact(n)</code> <code>ncr(n, k)</code></dt><dd>Factorial and combinations</dd></div>
+              </dl>
+            </div>
+            <div class="gw-cheat-group">
+              <h4>Lists and statistics</h4>
+              <dl class="gw-cheat-list">
+                <div class="gw-cheat-row"><dt><code>[1, 2, 3]</code></dt><dd>List of values</dd></div>
+                <div class="gw-cheat-row"><dt><code>[1...5]</code></dt><dd>Range from 1 to 5</dd></div>
+                <div class="gw-cheat-row"><dt><code>[n^2 for n = [1...5]]</code></dt><dd>List comprehension</dd></div>
+                <div class="gw-cheat-row"><dt><code>mean([1, 2, 3])</code></dt><dd>Average; also median and total</dd></div>
+                <div class="gw-cheat-row"><dt><code>stdev([1, 2, 3])</code></dt><dd>Sample standard deviation</dd></div>
+                <div class="gw-cheat-row"><dt><code>cov(A, B)</code> <code>corr(A, B)</code></dt><dd>Covariance and correlation</dd></div>
+                <div class="gw-cheat-row"><dt><code>normalpdf(x, 0, 1)</code></dt><dd>Normal density; also normalcdf</dd></div>
+                <div class="gw-cheat-row"><dt><code>binomialpdf(k, 10, 0.5)</code></dt><dd>Binomial probability</dd></div>
+              </dl>
+            </div>
+            <div class="gw-cheat-group">
+              <h4>Variables, sliders and models</h4>
+              <dl class="gw-cheat-list">
+                <div class="gw-cheat-row"><dt><code>a = 2</code></dt><dd>Slider; then use a in a plot</dd></div>
+                <div class="gw-cheat-row"><dt><code>a*x^2</code></dt><dd>Curve that follows the slider</dd></div>
+                <div class="gw-cheat-row"><dt><code>y ~ a*x + b</code></dt><dd>Regression in the Table tab</dd></div>
+                <div class="gw-cheat-row"><dt><code>3 + 4*i</code></dt><dd>Complex number; turn on Complex</dd></div>
+                <div class="gw-cheat-row"><dt><code>det([[1, 2], [3, 4]])</code></dt><dd>Matrix determinant; also inv and rref</dd></div>
+              </dl>
+            </div>
+          </div>
+        </details>
+
         <div class="gw-options">
           <label class="gw-check"><input type="checkbox" data-gw-features ${this.model.showFeatures ? 'checked' : ''} /> Key points</label>
           <label class="gw-check"><input type="checkbox" data-gw-intersections ${this.model.showIntersections ? 'checked' : ''} /> Intersections</label>
@@ -18832,6 +19483,31 @@ const STORE = {
   },
 };
 
+const DATE_TABS = ['diff', 'add', 'age', 'business'];
+
+function readLastAnswer() {
+  const saved = STORE.get('calc.ans', null);
+  return Number.isFinite(saved) ? saved : null;
+}
+
+function readDateState() {
+  const saved = STORE.get('calc.dates', null);
+  const tab = saved && DATE_TABS.includes(saved.tab) ? saved.tab : 'diff';
+  const sign = saved && saved.sign === -1 ? -1 : 1;
+  return { tab, sign };
+}
+
+function readConverterState() {
+  const saved = STORE.get('calc.converter', null);
+  if (!saved || typeof saved !== 'object') return null;
+  return {
+    category: typeof saved.category === 'string' ? saved.category : '',
+    from: typeof saved.from === 'string' ? saved.from : '',
+    to: typeof saved.to === 'string' ? saved.to : '',
+    amount: typeof saved.amount === 'string' ? saved.amount.slice(0, 40) : '1',
+  };
+}
+
 async function copyText(text) {
   const value = String(text);
   try {
@@ -18933,12 +19609,14 @@ const state = {
   prog: new ProgrammerCalculator(),
   memory: readMemory(),
   history: readHistory(),
+  lastAnswer: readLastAnswer(),
   drawer: null,
   converter: {
     category: 'length',
     from: 'm',
     to: 'cm',
     amount: '1',
+    pending: null,
     money: {
       units: CURRENCY_CATEGORY.units,
       usd: null,
@@ -18950,7 +19628,7 @@ const state = {
       savedAt: 0,
     },
   },
-  dates: { tab: 'diff', sign: 1 },
+  dates: readDateState(),
   graph: { items: [], sliders: [], nextId: 1 },
 };
 
@@ -19169,6 +19847,9 @@ function handleBasic(calc, action, value) {
       case 'const':
         calc.setAnswer(value);
         break;
+      case 'ans':
+        if (state.lastAnswer !== null) calc.setAnswer(state.lastAnswer);
+        break;
       case 'open':
         calc.openParen();
         break;
@@ -19183,6 +19864,7 @@ function handleBasic(calc, action, value) {
         break;
       case 'angle':
         calc.toggleAngle();
+        if (calc === state.sci) STORE.set('calc.sciAngle', calc.angle);
         break;
       case 'fe-toggle':
         calc.fe = !calc.fe;
@@ -19229,6 +19911,9 @@ function handleProgrammer(action, value) {
         break;
       case 'not':
         prog.unary('not');
+        break;
+      case 'ans':
+        if (state.lastAnswer !== null) prog.setValue(state.lastAnswer);
         break;
       default:
         break;
@@ -19286,6 +19971,8 @@ function render() {
     $('#bit-grid').hidden = state.mode !== 'programmer';
     $('#mem-row').hidden = false;
     $('#display-mode').textContent = meta.display;
+    const sendButton = $('#send-to-converter');
+    if (sendButton) sendButton.hidden = state.mode === 'programmer';
     const progExtra = $('#prog-extra');
     if (progExtra) progExtra.hidden = state.mode !== 'programmer';
     if (state.mode === 'programmer') renderProgrammer();
@@ -19457,8 +20144,16 @@ function renderMemoryBadges() {
 
 function updateMemButtons() {
   const empty = state.memory.length === 0;
+  const ans = $('#ans-btn');
+  if (ans) {
+    const hasAnswer = state.lastAnswer !== null;
+    ans.disabled = !hasAnswer;
+    ans.title = hasAnswer
+      ? `Last answer: ${formatNumber(state.lastAnswer)} (A)`
+      : 'Last answer: calculate first (A)';
+  }
   $$('#mem-row .mem-btn').forEach((btn) => {
-    if (btn.dataset.action === 'mem-store') return;
+    if (btn.dataset.action === 'mem-store' || btn.dataset.action === 'ans') return;
     btn.disabled = empty;
   });
 }
@@ -19518,7 +20213,14 @@ function handleMemory(action) {
   if (state.drawer === 'memory') renderDrawer();
 }
 
+function setLastAnswer(value) {
+  if (!Number.isFinite(value)) return;
+  state.lastAnswer = value;
+  STORE.set('calc.ans', value);
+}
+
 function recordHistory(engine, numeric) {
+  if (Number.isFinite(numeric)) setLastAnswer(numeric);
   const entry = engine.lastCalculation;
   if (!entry) return;
   const value = Number.isFinite(numeric) ? numeric : null;
@@ -19535,6 +20237,16 @@ function historySelectionValue(entry) {
   return Number.isFinite(value) ? value : null;
 }
 
+function historyText() {
+  return [...state.history]
+    .reverse()
+    .map((entry) => {
+      const expression = entry.expression.endsWith('=') ? entry.expression : `${entry.expression} =`;
+      return `${expression} ${entry.result}`.trim();
+    })
+    .join('\n');
+}
+
 /* ------------------------------------------------------------------ */
 /* Drawer                                                              */
 /* ------------------------------------------------------------------ */
@@ -19548,6 +20260,21 @@ function initDrawer() {
   });
   $('#drawer-close').addEventListener('click', closeDrawer);
   $('#scrim').addEventListener('click', closeDrawer);
+  $('#drawer-copy').addEventListener('click', async () => {
+    const button = $('#drawer-copy');
+    const status = $('#drawer-copy-status');
+    const text = historyText();
+    if (!text) return;
+    const ok = await copyText(text);
+    button.textContent = ok ? 'Copied' : 'Copy failed';
+    if (status) {
+      status.textContent = ok ? 'History copied to the clipboard.' : 'Could not copy history.';
+    }
+    window.setTimeout(() => {
+      button.textContent = 'Copy all';
+      if (status) status.textContent = '';
+    }, 1600);
+  });
   $('#drawer-clear').addEventListener('click', () => {
     if (state.drawer === 'history') {
       state.history = [];
@@ -19757,6 +20484,12 @@ function renderDrawer() {
   historyEmpty.textContent = 'Nothing yet. Your calculations will appear here.';
   memoryEmpty.textContent = 'Memory is empty. Press MS to store the value on screen.';
 
+  const copy = $('#drawer-copy');
+  if (copy) {
+    copy.hidden = kind !== 'history' || state.history.length === 0;
+    copy.textContent = 'Copy all';
+  }
+
   const clear = $('#drawer-clear');
   clear.textContent = kind === 'history' ? 'Clear history' : 'Clear memory';
   clear.hidden = kind === 'history' ? state.history.length === 0 : state.memory.length === 0;
@@ -19797,6 +20530,34 @@ const DEFAULT_UNITS = {
   pressure: ['bar', 'psi'],
   angle: ['deg', 'rad'],
 };
+
+let converterSaveTimer = 0;
+
+function persistConverterNow() {
+  STORE.set('calc.converter', {
+    category: state.converter.category,
+    from: state.converter.from,
+    to: state.converter.to,
+    amount: state.converter.amount,
+  });
+}
+
+function persistConverter() {
+  window.clearTimeout(converterSaveTimer);
+  converterSaveTimer = window.setTimeout(persistConverterNow, 250);
+}
+
+function applyPendingMoneyUnits() {
+  const pending = state.converter.pending;
+  if (!pending) return;
+  state.converter.pending = null;
+  const category = convertCategory();
+  if (category.id !== 'currency') return;
+  const from = getUnit(category, pending.from);
+  const to = getUnit(category, pending.to);
+  if (from) state.converter.from = from.id;
+  if (to) state.converter.to = to.id;
+}
 
 function convertCategory() {
   if (state.converter.category === 'currency') {
@@ -19849,6 +20610,10 @@ function updateCategoryChips() {
 }
 
 function initConverter() {
+  const saved = readConverterState();
+  if (saved && CONVERT_ORDER.includes(saved.category)) state.converter.category = saved.category;
+  if (saved && saved.amount) state.converter.amount = saved.amount;
+
   const list = $('#cat-list');
   for (const id of CONVERT_ORDER) {
     const category = getCategory(id);
@@ -19863,27 +20628,53 @@ function initConverter() {
     list.appendChild(btn);
   }
 
+  const category = convertCategory();
+  const defaults = DEFAULT_UNITS[state.converter.category] || [
+    category.units[0]?.id,
+    category.units[1]?.id || category.units[0]?.id,
+  ];
+  if (saved) {
+    const from = getUnit(category, saved.from);
+    const to = getUnit(category, saved.to);
+    state.converter.from = from ? from.id : defaults[0];
+    state.converter.to = to ? to.id : defaults[1];
+    if (category.id === 'currency' && (!from || !to)) {
+      state.converter.pending = { from: saved.from, to: saved.to };
+    }
+  } else {
+    state.converter.from = defaults[0];
+    state.converter.to = defaults[1];
+  }
+  $('#conv-from').value = state.converter.amount;
+
   rebuildUnits();
   updateCategoryChips();
 
   $('#conv-from').addEventListener('input', (event) => {
     state.converter.amount = event.target.value;
+    persistConverter();
     updateConversion();
   });
   $('#conv-from-unit').addEventListener('change', (event) => {
     state.converter.from = event.target.value;
+    state.converter.pending = null;
+    persistConverter();
     updateConversion();
   });
   $('#conv-to-unit').addEventListener('change', (event) => {
     state.converter.to = event.target.value;
+    state.converter.pending = null;
+    persistConverter();
     updateConversion();
   });
   $('#conv-swap').addEventListener('click', () => {
     const { from, to } = state.converter;
     state.converter.from = to;
     state.converter.to = from;
+    state.converter.pending = null;
     $('#conv-from-unit').value = to;
     $('#conv-to-unit').value = from;
+    persistConverter();
     updateConversion();
   });
   $('#rate-refresh').addEventListener('click', () => loadMoney(true));
@@ -19902,6 +20693,8 @@ function initConverter() {
   window.addEventListener('online', () => {
     if (state.converter.category === 'currency') loadMoney(true);
   });
+  window.addEventListener('pagehide', persistConverterNow);
+  if (state.converter.category === 'currency') loadMoney();
   updateConversion();
 }
 
@@ -19912,8 +20705,10 @@ function selectCategory(id) {
   state.converter.category = id;
   state.converter.from = defaults[0];
   state.converter.to = defaults[1];
+  state.converter.pending = null;
   updateCategoryChips();
   rebuildUnits();
+  persistConverter();
   if (id === 'currency' && !state.converter.money.usd && !state.converter.money.loading) {
     loadMoney();
   } else {
@@ -19929,6 +20724,7 @@ function applyMoney(fiat, crypto, stocks, savedAt, { stockError = '', fiatError 
     stockPrices: stocks?.prices,
   });
   money.units = built.units.length ? built.units : CURRENCY_CATEGORY.units;
+  applyPendingMoneyUnits();
   money.usd = built.usd;
   money.updated = fiat?.updated || '';
   money.sources = [fiat?.source, crypto?.source, stocks?.source].filter(Boolean).join(' · ');
@@ -20164,21 +20960,31 @@ function describeParts(parts, sign) {
   return `${sign > 0 ? 'Added' : 'Subtracted'} ${pieces.join(', ')}`;
 }
 
+function persistDateState() {
+  STORE.set('calc.dates', { tab: state.dates.tab, sign: state.dates.sign });
+}
+
 function initDates() {
-  const iso = toISODate(today());
+  const now = today();
+  const iso = toISODate(now);
   $('#diff-from').value = iso;
   $('#diff-to').value = iso;
   $('#add-date').value = iso;
+  $('#age-on').value = iso;
+  $('#biz-from').value = iso;
+  $('#biz-to').value = toISODate(addDays(now, 30));
 
-  ['#diff-from', '#diff-to'].forEach((selector) => {
+  ['#diff-from', '#diff-to', '#age-birth', '#age-on', '#biz-from', '#biz-to'].forEach((selector) => {
     $(selector).addEventListener('change', updateDateResults);
   });
   ['#add-date', '#add-years', '#add-months', '#add-weeks', '#add-days'].forEach((selector) => {
     $(selector).addEventListener('input', updateDateResults);
   });
+  $('#biz-include').addEventListener('change', updateDateResults);
   $$('#shift-sign button').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.dates.sign = Number(btn.dataset.sign);
+      persistDateState();
       updateShiftSign();
       updateDateResults();
     });
@@ -20187,7 +20993,7 @@ function initDates() {
     btn.addEventListener('click', () => switchDateTab(btn.dataset.dateTab));
   });
   updateShiftSign();
-  updateDateResults();
+  switchDateTab(state.dates.tab);
 }
 
 function updateShiftSign() {
@@ -20197,9 +21003,13 @@ function updateShiftSign() {
 }
 
 function switchDateTab(tab) {
+  if (!DATE_TABS.includes(tab)) return;
   state.dates.tab = tab;
+  persistDateState();
   $$('[data-date-tab]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.dateTab === tab);
+    const active = btn.dataset.dateTab === tab;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
   });
   $$('[data-date-panel]').forEach((panel) => {
     panel.hidden = panel.dataset.datePanel !== tab;
@@ -20247,16 +21057,75 @@ function updateDateResults() {
   if (!start) {
     $('#add-result').textContent = '—';
     $('#add-note').textContent = 'Choose a start date.';
-    return;
-  }
-  if (!parts.years && !parts.months && !parts.weeks && !parts.days) {
+  } else if (!parts.years && !parts.months && !parts.weeks && !parts.days) {
     $('#add-result').textContent = formatLongDate(start);
     $('#add-note').textContent = 'No change. Enter years, months, weeks or days.';
-    return;
+  } else {
+    const result = shiftDate(start, parts, state.dates.sign);
+    $('#add-result').textContent = formatLongDate(result);
+    $('#add-note').textContent = `${describeParts(parts, state.dates.sign)} ${state.dates.sign > 0 ? 'to' : 'from'} ${formatLongDate(start)}.`;
   }
-  const result = shiftDate(start, parts, state.dates.sign);
-  $('#add-result').textContent = formatLongDate(result);
-  $('#add-note').textContent = `${describeParts(parts, state.dates.sign)} ${state.dates.sign > 0 ? 'to' : 'from'} ${formatLongDate(start)}.`;
+
+  const birth = parseISODate($('#age-birth').value);
+  const ageOn = parseISODate($('#age-on').value);
+  if (!birth || !ageOn) {
+    $('#age-result').textContent = '—';
+    $('#age-days').textContent = '—';
+    $('#age-weeks').textContent = '—';
+    $('#age-next').textContent = '—';
+    $('#age-note').textContent = 'Choose a birth date and an age date.';
+  } else {
+    const diff = dateDifference(birth, ageOn);
+    if (!diff.forward) {
+      $('#age-result').textContent = '—';
+      $('#age-days').textContent = '—';
+      $('#age-weeks').textContent = '—';
+      $('#age-next').textContent = '—';
+      $('#age-note').textContent = 'The age date is before the birth date.';
+    } else {
+      const years = Math.abs(diff.years);
+      const months = Math.abs(diff.months);
+      const days = Math.abs(diff.days);
+      const pieces = [];
+      if (years) pieces.push(plural(years, 'year'));
+      if (months) pieces.push(plural(months, 'month'));
+      if (days) pieces.push(plural(days, 'day'));
+      const next = nextBirthday(birth, ageOn);
+      $('#age-result').textContent = pieces.length ? pieces.join(', ') : 'Born today';
+      $('#age-days').textContent = formatNumber(diff.totalDays);
+      $('#age-weeks').textContent = formatNumber(diff.totalDays / 7, 4);
+      $('#age-next').textContent = next && next.days === 0 ? 'Today' : formatNumber(next ? next.days : 0);
+      const birthdayText = !next
+        ? ''
+        : next.days === 0
+          ? 'Birthday today.'
+          : `Next birthday: ${formatLongDate(next.date)}.`;
+      $('#age-note').textContent = `Born on ${formatLongDate(birth)}. ${birthdayText}`.trim();
+    }
+  }
+
+  const bizFrom = parseISODate($('#biz-from').value);
+  const bizTo = parseISODate($('#biz-to').value);
+  const includeStart = $('#biz-include').checked;
+  if (!bizFrom || !bizTo) {
+    $('#biz-result').textContent = '—';
+    $('#biz-days').textContent = '—';
+    $('#biz-weekends').textContent = '—';
+    $('#biz-weeks').textContent = '—';
+    $('#biz-note').textContent = 'Choose both dates.';
+  } else {
+    const count = businessDayCount(bizFrom, bizTo, { includeStart });
+    $('#biz-result').textContent = plural(count.businessDays, 'business day');
+    $('#biz-days').textContent = formatNumber(count.calendarDays);
+    $('#biz-weekends').textContent = formatNumber(count.weekendDays);
+    $('#biz-weeks').textContent = formatNumber(count.workWeeks, 3);
+    const span = count.forward
+      ? `${formatLongDate(bizFrom)} → ${formatLongDate(bizTo)}.`
+      : 'The first date is after the second. Counts use the earlier date first.';
+    $('#biz-note').textContent = `${span} Monday to Friday only. ${
+      includeStart ? 'The start date is counted.' : 'The start date is not counted.'
+    } Public holidays are not excluded.`;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -20289,6 +21158,20 @@ function setMode(mode) {
   if (state.drawer) closeDrawer();
   if (mode !== 'standard') closeMini();
   render();
+}
+
+function sendToConverter() {
+  const value = state.mode === 'programmer' ? Number(state.prog.signed) : activeBasic().value;
+  if (!Number.isFinite(value)) return;
+  state.converter.amount = String(value);
+  const input = $('#conv-from');
+  if (input) input.value = state.converter.amount;
+  persistConverterNow();
+  setMode('converter');
+  if (input) {
+    input.focus();
+    input.select();
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -20476,6 +21359,7 @@ function initShell() {
     window.open(location.href, '_blank', 'popup,width=460,height=820,noopener');
   });
   $('#keep-on-top')?.addEventListener('click', toggleMini);
+  $('#send-to-converter')?.addEventListener('click', sendToConverter);
   initTheme();
 }
 
@@ -20545,6 +21429,7 @@ function initKeyboard() {
     const target = event.target;
     const tag = target && target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (document.querySelector('dialog[open]')) return;
 
     if (event.altKey && (event.key === 'ArrowUp' || event.code === 'ArrowUp')) {
       event.preventDefault();
@@ -20684,6 +21569,12 @@ function initKeyboard() {
         event.preventDefault();
         dispatchKey('clear-entry');
         break;
+      case 'a':
+      case 'A':
+        if (programmer) return;
+        event.preventDefault();
+        dispatchKey('ans');
+        break;
       case 'r':
       case 'R':
         if (programmer) return;
@@ -20716,7 +21607,45 @@ function dispatchKey(action, value) {
 /* Start                                                               */
 /* ------------------------------------------------------------------ */
 
+function initShortcuts() {
+  const dialog = $('#shortcuts-dialog');
+  if (!dialog) return;
+
+  const open = () => {
+    if (dialog.open) return;
+    if (state.drawer) closeDrawer();
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  };
+  const close = () => {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  };
+
+  $('#shortcuts-btn')?.addEventListener('click', open);
+  $('#shortcuts-close')?.addEventListener('click', close);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) close();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== '?') return;
+    const target = event.target;
+    const tag = target && target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+    event.preventDefault();
+    if (dialog.open) close();
+    else open();
+  });
+}
+
 function init() {
+  const savedAngle = STORE.get('calc.sciAngle', 'DEG');
+  if (ANGLES.includes(savedAngle)) state.sci.angle = savedAngle;
+  const savedWord = STORE.get('calc.progWord', null);
+  if (WORD_SIZES.some((size) => size.id === savedWord)) state.prog.setWord(savedWord);
+  const savedBase = STORE.get('calc.progBase', null);
+  if (BASE_INFO.some((info) => info.base === savedBase)) state.prog.setBase(savedBase);
+
   buildKeys($('#pad-standard'), STD_KEYS, 'standard');
   buildKeys($('#pad-sci-num'), SCI_NUM_KEYS, 'scientific');
   buildKeys($('#pad-sci-fn'), SCI_FN_KEYS, 'scientific');
@@ -20731,6 +21660,7 @@ function init() {
   initKeyboard();
   initPaste();
   initShell();
+  initShortcuts();
   renderMemoryBadges();
 
   const savedMode = STORE.get('calc.mode', 'standard');
@@ -20754,6 +21684,7 @@ function buildProgrammerChrome() {
     btn.append(name, value);
     btn.addEventListener('click', () => {
       state.prog.setBase(info.base);
+      STORE.set('calc.progBase', info.base);
       renderProgrammer();
     });
     baseList.appendChild(btn);
@@ -20768,7 +21699,9 @@ function buildProgrammerChrome() {
     wordSelect.appendChild(option);
   });
   wordSelect.addEventListener('change', () => {
-    state.prog.setWord(Number(wordSelect.value));
+    const word = Number(wordSelect.value);
+    state.prog.setWord(word);
+    STORE.set('calc.progWord', word);
     renderProgrammer();
   });
 
