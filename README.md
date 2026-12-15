@@ -4,6 +4,7 @@ emoji: 🧮
 colorFrom: blue
 colorTo: indigo
 sdk: static
+license: mit
 app_file: index.html
 pinned: false
 short_description: Tungsten Calculator Lite — one HTML file
