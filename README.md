@@ -36,6 +36,10 @@ This is the single-file version. The optimized multi-file version is
 
 Yahoo stock data is unofficial and may be delayed or unavailable.
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 ## Built by
 
 Built by **tungsten-fern** — X: [https://x.com/tungstenfern](https://x.com/tungstenfern) — contact: [**contact.enforced387@passinbox.com**](mailto:contact.enforced387@passinbox.com)
