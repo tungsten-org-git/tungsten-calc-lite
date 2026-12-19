@@ -12,7 +12,9 @@ short_description: Redirects to Tungsten Calculator lite mode
 
 # Tungsten Calculator Lite
 
-This Space is now a redirect. Lite mode lives inside Tungsten Calculator as a URL parameter, so there is one calculator codebase and no drifting copy:
+This Space is a **redirect entrypoint** only. Lite mode lives inside Tungsten Calculator as a URL parameter, so there is one calculator codebase and no drifting copy. The calculator it opens has **zero runtime CDN dependencies**: no external scripts, styles or fonts load at runtime.
+
+- **Redirect entrypoint:** https://tungsten-org-tungsten-calc-lite.static.hf.space/ (sends you to `?mode=lite`)
 
 - **Lite mode:** https://tungsten-org-tungsten-calc.static.hf.space/?mode=lite
 - **Full calculator:** https://tungsten-org-tungsten-calc.static.hf.space/
